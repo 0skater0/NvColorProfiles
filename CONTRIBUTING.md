@@ -57,6 +57,15 @@ Keep the core free of UI and platform calls; Windows-specific code belongs in th
 4. Open the PR. Describe *what* changed and *why*, and reference any related issue with `Closes #N`.
 5. Small, focused PRs are easier to review than large ones.
 
+## AI-assisted contributions
+
+You're welcome to use AI for code, issues or pull requests. Two things I ask:
+
+- **Say so.** Mention it in the issue or the PR description. It doesn't count against you. It tells me where to look more closely when I review.
+- **Check the result yourself.** Read what the AI wrote, run `dotnet build` and `dotnet test`, and if the change touches the display or interop layer, try it on real hardware. You should be able to explain every change if I ask.
+
+Please don't submit output you haven't read. Issues and PRs that look unreviewed will be closed.
+
 ## Reporting bugs
 
 See the [Reporting bugs](README.md#reporting-bugs) section of the README for the information that helps most.
