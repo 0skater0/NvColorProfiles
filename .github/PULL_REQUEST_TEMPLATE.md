@@ -26,3 +26,4 @@ Thanks for contributing! Please fill out the sections below.
 - [ ] I've read the [CONTRIBUTING](../CONTRIBUTING.md) guide
 - [ ] Code style matches the existing files (snake_case, localized UI strings)
 - [ ] Commits have meaningful messages
+- [ ] If AI did a meaningful part of the work, I said so above and reviewed the result.

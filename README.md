@@ -118,7 +118,7 @@ Please open an issue with:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, build instructions, and the PR process. AI-assisted issues and PRs are welcome if you say so and check the result yourself, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, build instructions, and the PR process. AI tools are welcome. Only submit what you understand, and say so in the PR when AI did a meaningful part of the work, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions).
 
 ## License
 
