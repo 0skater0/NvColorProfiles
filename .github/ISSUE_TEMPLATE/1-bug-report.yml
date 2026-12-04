@@ -65,7 +65,7 @@ body:
 
         The bundle already contains your app version, NVIDIA driver, GPU model, Windows version, monitor models, HDR state, ICC profile, NVIDIA Control Panel color state, other color-related tools currently running, the full app log, and your config — so you do not have to fill any of that in by hand.
 
-        What goes into the bundle and what is redacted before it is written is documented in [PRIVACY.md](https://github.com/0skater0/NvColorProfiles/blob/main/docs/PRIVACY.md). The zip is a plain file on your disk — you can open and inspect it before uploading.
+        What goes into the bundle and what is redacted before it is written is documented in [PRIVACY.md](https://github.com/0skater0/NvColorProfiles/blob/master/docs/PRIVACY.md). The zip is a plain file on your disk. You can open and inspect it before uploading.
       placeholder: "Drop the .zip here"
     validations:
       required: false

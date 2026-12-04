@@ -4,7 +4,7 @@ Thanks for considering a contribution. This document covers how to set the proje
 
 ## Code of Conduct
 
-Everyone taking part in this project is expected to follow the [Code of Conduct](https://github.com/0skater0/.github/blob/main/CODE_OF_CONDUCT.md).
+Everyone taking part in this project is expected to follow the [Code of Conduct](https://github.com/0skater0/.github/blob/master/CODE_OF_CONDUCT.md).
 
 ## Ways to contribute
 
@@ -80,7 +80,7 @@ Changes to the display or interop layer can't be covered by unit tests. Try them
 
 ## Pull requests
 
-1. Fork the repo and create a branch from `main`.
+1. Fork the repo and create a branch from `master`.
 2. Make your change plus a test where it makes sense.
 3. Run `dotnet build` and `dotnet test`, both must pass.
 4. Open the PR and fill in the template. Describe *what* changed and *why*, and reference any related issue with `Closes #N`.
@@ -105,4 +105,4 @@ For maintainers.
 
 ## Security
 
-Please don't report security problems in a public issue. Use GitHub's private vulnerability reporting on the repository's **Security** tab. The general policy is in the [security policy](https://github.com/0skater0/.github/blob/main/SECURITY.md).
+Please don't report security problems in a public issue. Use GitHub's private vulnerability reporting on the repository's **Security** tab. The general policy is in the [security policy](https://github.com/0skater0/.github/blob/master/SECURITY.md).

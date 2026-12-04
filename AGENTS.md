@@ -39,4 +39,4 @@ Rules are in `.editorconfig` (4 spaces, UTF-8, CRLF, 120 columns, file-scoped na
 
 ## Before opening a PR
 
-`dotnet build` and `dotnet test` pass. Add a test next to the code you change in the matching folder of `tests/NvColorProfiles.Core.Tests`. Display and interop changes need real hardware: say in the PR what you checked or that you could not. Branch from `main`, keep the PR small, fill in the template. The description names the AI tool and what it did, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions). Write the description and review replies yourself.
+`dotnet build` and `dotnet test` pass. Add a test next to the code you change in the matching folder of `tests/NvColorProfiles.Core.Tests`. Display and interop changes need real hardware: say in the PR what you checked or that you could not. Branch from `master`, keep the PR small, fill in the template. The description names the AI tool and what it did, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions). Write the description and review replies yourself.
