@@ -24,6 +24,10 @@ public sealed record app_settings
     /// <summary>Profile used in auto mode when no rule matches.</summary>
     public string fallback_profile { get; init; } = "Default";
 
+    /// <summary>Display key last picked in the profile editor (an id string or "*" for all
+    /// displays). Kept while that display is disconnected so the editor reopens on it.</summary>
+    public string editor_display { get; init; } = profile.ALL_DISPLAYS;
+
     /// <summary>
     /// Delay (ms) the foreground window must stay focused before an auto-switch applies. Higher =
     /// brief alt-tabs don't trigger a switch. Default 150 (just a flicker guard).

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## 1.2.4 - 2026-12-17
+
+### Fixed
+
+- **The profile editor keeps the display you picked, also when it is switched off.** The display picker in Settings used to jump back to "All displays" every time the window opened and only listed displays that were connected at that moment, so a TV or monitor that was off disappeared from it. Moving a slider then changed the base value for every display without its own values. Your per-display values were never lost: the profile kept them and applied them again when the display came back. The picker now remembers your choice across restarts, keeps a switched-off display in the list as "not connected" with its saved values, and updates right away when a display is connected or disconnected while the window is open. (#9)
+
 ## 1.2.3 — 2026-08-27
 
 ### Fixed

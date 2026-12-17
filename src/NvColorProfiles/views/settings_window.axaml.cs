@@ -18,9 +18,10 @@ namespace nv_color_profiles.views;
 public partial class settings_window : Window
 {
     private readonly app_host host;
-    private readonly IReadOnlyList<nv_display> displays;
+    private IReadOnlyList<nv_display> displays;
     private app_config working;
-    private readonly List<string> monitor_keys = new();
+    private IReadOnlyList<display_choice> monitor_choices = Array.Empty<display_choice>();
+    private bool suppress_monitor_sync;
     private readonly ObservableCollection<profile_row> profile_rows = new();
     private readonly DispatcherTimer preview_timer = new() { Interval = TimeSpan.FromMilliseconds(40) };
     private readonly DispatcherTimer dirty_timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -55,8 +56,11 @@ public partial class settings_window : Window
     internal settings_window(app_host host, int initial_tab = 0)
     {
         this.host = host;
-        displays = host.displays; // enumerate once — re-querying per slider tick was the lag
-        working = clone(host.config);
+        // enumerate once (re-querying per slider tick was the lag), but fresh: the cached list can
+        // predate a display that came back after a layout switch
+        host.invalidate_displays();
+        displays = host.displays;
+        working = clone(host.config).with_display_names(displays);
         InitializeComponent();
 
         profile_list.ItemsSource = profile_rows;
@@ -69,7 +73,15 @@ public partial class settings_window : Window
         delete_button.Click += async (_, _) => await on_delete();
         from_current_button.Click += (_, _) => on_from_current();
         reset_monitor_button.Click += (_, _) => on_reset_monitor();
-        monitor_combo.SelectionChanged += (_, _) => load_editor();
+        monitor_combo.SelectionChanged += (_, _) =>
+        {
+            // remember the pick so the editor reopens on it, also while that display is switched off
+            if (!suppress_monitor_sync)
+            {
+                working = working with { settings = working.settings with { editor_display = selected_key() } };
+            }
+            load_editor();
+        };
         profile_list.SelectionChanged += (_, _) => load_editor();
         // fold the fallback pick into working immediately, so it survives a profile add/rename/delete
         // (which rebuild the combo) instead of only being read at save time
@@ -145,7 +157,7 @@ public partial class settings_window : Window
         // dirty-tracking: snapshot the config, then poll for divergence and reflect it in the title
         // and save-button state
         clean_title = Title ?? string.Empty;
-        clean_snapshot = profile_store.to_json(collect());
+        clean_snapshot = dirty_snapshot();
         dirty_timer.Tick += (_, _) => refresh_dirty_state();
         dirty_timer.Start();
         refresh_dirty_state();
@@ -229,16 +241,43 @@ public partial class settings_window : Window
 
     private void populate_monitors()
     {
-        monitor_keys.Clear();
+        // rebuilding clears the selection; keep that transient state out of the remembered pick
+        suppress_monitor_sync = true;
+        monitor_choices = display_choices.build(displays, working);
         monitor_combo.Items.Clear();
-        monitor_keys.Add(profile.ALL_DISPLAYS);
-        monitor_combo.Items.Add(i18n.t("all_displays"));
-        foreach (var d in displays)
+        foreach (var c in monitor_choices)
         {
-            monitor_keys.Add(d.display_id.ToString());
-            monitor_combo.Items.Add(d.label);
+            monitor_combo.Items.Add(choice_label(c));
         }
-        monitor_combo.SelectedIndex = 0;
+        monitor_combo.SelectedIndex = display_choices.index_of(monitor_choices, working.settings.editor_display);
+        suppress_monitor_sync = false;
+    }
+
+    /// <summary>
+    /// Re-reads the connected displays after a display change, so a display switched off or back
+    /// on while the window is open shows its current state. The picked display stays selected.
+    /// </summary>
+    internal void refresh_displays()
+    {
+        displays = host.displays;
+        working = working.with_display_names(displays);
+        populate_monitors();
+    }
+
+    private static string choice_label(display_choice c)
+    {
+        if (c.key == profile.ALL_DISPLAYS)
+        {
+            return i18n.t("all_displays");
+        }
+        if (c.connected && c.name is not null)
+        {
+            return c.name;
+        }
+        var name = c.name ?? (uint.TryParse(c.key, out var id)
+            ? string.Format(i18n.t("monitor.unnamed"), $"0x{id:X8}")
+            : c.key);
+        return string.Format(i18n.t("monitor.disconnected_label"), name);
     }
 
     private void populate_fallback()
@@ -340,7 +379,13 @@ public partial class settings_window : Window
     private string selected_key()
     {
         var i = monitor_combo.SelectedIndex;
-        return i >= 0 && i < monitor_keys.Count ? monitor_keys[i] : profile.ALL_DISPLAYS;
+        return i >= 0 && i < monitor_choices.Count ? monitor_choices[i].key : profile.ALL_DISPLAYS;
+    }
+
+    private bool selected_is_connected()
+    {
+        var i = monitor_combo.SelectedIndex;
+        return i < 0 || i >= monitor_choices.Count || monitor_choices[i].connected;
     }
 
     private List<string> profile_names() => working.profiles.Select(p => p.name).ToList();

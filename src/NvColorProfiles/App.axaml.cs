@@ -400,6 +400,7 @@ public partial class nv_app : Application
                     host.invalidate_displays(); // topology may have changed; drop stale NvAPI handles
                     host.reapply_current();
                     update_tooltip();
+                    settings?.refresh_displays(); // an open editor shows a monitor that came or went
                 }
                 catch (Exception ex)
                 {

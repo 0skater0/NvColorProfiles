@@ -14,6 +14,10 @@ public sealed record app_config
     public List<rule> rules { get; init; } = new();
     public List<schedule_entry> schedules { get; init; } = new();
 
+    /// <summary>Last known friendly name per display key, so the editor can still name a display
+    /// that is currently disconnected.</summary>
+    public Dictionary<string, string> display_names { get; init; } = new();
+
     /// <summary>A fresh config containing only the read-only neutral Default profile.</summary>
     public static app_config create_default() => new()
     {
@@ -37,6 +41,7 @@ public sealed record app_config
         safe_settings = safe_settings with
         {
             language = safe_settings.language ?? "auto",
+            editor_display = safe_settings.editor_display ?? profile.ALL_DISPLAYS,
             hotkey_next = safe_settings.hotkey_next ?? defaults.hotkey_next,
             hotkey_prev = safe_settings.hotkey_prev ?? defaults.hotkey_prev,
             hotkey_toggle = safe_settings.hotkey_toggle ?? defaults.hotkey_toggle,
@@ -49,7 +54,25 @@ public sealed record app_config
                 .ToList(),
             rules = rules ?? new(),
             schedules = schedules ?? new(),
+            display_names = display_names ?? new(),
         };
+    }
+
+    /// <summary>
+    /// Returns a config whose <see cref="display_names"/> also hold the friendly names of
+    /// <paramref name="connected"/>. Names of displays that are not connected right now are kept.
+    /// </summary>
+    public app_config with_display_names(IEnumerable<nv_display> connected)
+    {
+        var names = new Dictionary<string, string>(display_names, StringComparer.Ordinal);
+        foreach (var d in connected)
+        {
+            if (!string.IsNullOrWhiteSpace(d.friendly_name))
+            {
+                names[d.display_id.ToString()] = d.friendly_name;
+            }
+        }
+        return this with { display_names = names };
     }
 
     /// <summary>Ensures a read-only Default profile exists, prepending one if missing.</summary>

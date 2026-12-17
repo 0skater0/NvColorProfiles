@@ -45,14 +45,27 @@ public partial class settings_window
         host.set_autostart(autostart_check.IsChecked ?? false);
         host.update_config(collect());
         // reset the dirty baseline so the title/save-button flip back to clean
-        clean_snapshot = profile_store.to_json(collect());
+        clean_snapshot = dirty_snapshot();
         refresh_dirty_state();
+    }
+
+    // the picked editor display and the learned display names are persisted but are not edits:
+    // leave them out of the comparison so switching or reconnecting a monitor does not flag the
+    // window as having unsaved changes
+    private string dirty_snapshot()
+    {
+        var c = collect();
+        return profile_store.to_json(c with
+        {
+            settings = c.settings with { editor_display = profile.ALL_DISPLAYS },
+            display_names = new(),
+        });
     }
 
     // updates the title and the save button to reflect whether there are unsaved edits
     private void refresh_dirty_state()
     {
-        var current = profile_store.to_json(collect());
+        var current = dirty_snapshot();
         var dirty = !string.Equals(current, clean_snapshot, StringComparison.Ordinal);
         Title = dirty ? clean_title + " •" : clean_title;
         save_button.IsEnabled = dirty;
@@ -139,6 +152,11 @@ public partial class settings_window
                 .ToList(),
             rules = imported.rules.ToList(),
             schedules = imported.schedules.ToList(),
+            // names of the imported per-display values, without overwriting what this PC knows
+            display_names = imported.display_names
+                .Where(kv => !working.display_names.ContainsKey(kv.Key))
+                .Concat(working.display_names)
+                .ToDictionary(kv => kv.Key, kv => kv.Value),
             settings = working.settings with
             {
                 fallback_profile = imported.settings.fallback_profile,
@@ -158,6 +176,7 @@ public partial class settings_window
         }
 
         populate_profiles();
+        populate_monitors(); // imported profiles may carry values for displays not connected here
         populate_fallback();
         refresh_rules();
         refresh_schedules();

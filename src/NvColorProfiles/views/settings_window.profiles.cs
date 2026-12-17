@@ -31,7 +31,8 @@ public partial class settings_window
             slider.IsEnabled = editable;
         }
         monitor_combo.IsEnabled = editable;
-        from_current_button.IsEnabled = editable;
+        // nothing to read back from a display that is switched off
+        from_current_button.IsEnabled = editable && selected_is_connected();
         rename_button.IsEnabled = p is { builtin: false };
         delete_button.IsEnabled = p is { builtin: false } && working.profiles.Count > 1;
         duplicate_button.IsEnabled = p is not null;
@@ -163,9 +164,9 @@ public partial class settings_window
 
         if (p is null || key == profile.ALL_DISPLAYS)
         {
-            var custom = displays
-                .Where(d => p is not null && p.displays.ContainsKey(d.display_id.ToString()))
-                .Select(d => d.label)
+            var custom = monitor_choices
+                .Where(c => p is not null && c.key != profile.ALL_DISPLAYS && p.displays.ContainsKey(c.key))
+                .Select(choice_label)
                 .ToList();
             monitor_hint.Text = custom.Count == 0
                 ? i18n.t("monitor.all")
@@ -177,6 +178,10 @@ public partial class settings_window
         var label = monitor_combo.SelectedItem as string ?? key;
         var has_own = p.displays.ContainsKey(key);
         monitor_hint.Text = string.Format(i18n.t(has_own ? "monitor.own" : "monitor.inherits"), label);
+        if (!selected_is_connected())
+        {
+            monitor_hint.Text += " " + i18n.t("monitor.disconnected_hint");
+        }
         reset_monitor_button.IsEnabled = editable && has_own;
     }
 
